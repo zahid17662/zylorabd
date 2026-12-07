@@ -36,31 +36,25 @@ export function ServicesPage() {
   )
 }
 
-// Indicative garment measurements in inches. Confirm against your real size chart before relying on them.
-const CHART = [
-  ['S', '34', '28', '36'],
-  ['M', '36', '30', '38'],
-  ['L', '38', '32', '40'],
-  ['XL', '40', '34', '42'],
-  ['XXL', '42', '36', '44'],
-]
+// Sizes are the garment's chest/bust measurement in inches. Confirm against your real size chart (add waist, length, etc.).
+const CHART = ['36', '38', '40', '42', '44', '46', '48', '50']
 
 export function SizeGuidePage() {
   return (
-    <PageShell title="Size Guide" sub="Find your fit" intro="Measure over light clothing and pick the size that matches your largest measurement.">
+    <PageShell title="Size Guide" sub="Find your fit" intro="Sizes run 36 to 50. Measure your chest over light clothing and pick the matching size.">
       <section className="mx-auto max-w-[760px] px-4 py-10 md:py-14">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[420px] text-center text-[14px]">
             <thead>
               <tr className="border-b border-ink text-[12px] tracking-widest uppercase">
-                <th className="py-3">Size</th><th>Bust (in)</th><th>Waist (in)</th><th>Hip (in)</th>
+                <th className="py-3">Size</th><th>Chest / Bust (in)</th>
               </tr>
             </thead>
             <tbody>
-              {CHART.map(([s, ...m]) => (
+              {CHART.map((s) => (
                 <tr key={s} className="border-b border-line">
                   <td className="py-3 font-medium">{s}</td>
-                  {m.map((v, i) => <td key={i}>{v}</td>)}
+                  <td>{s}</td>
                 </tr>
               ))}
             </tbody>

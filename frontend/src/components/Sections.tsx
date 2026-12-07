@@ -154,7 +154,7 @@ export function Story() {
         </p>
         <div className="mx-auto mt-10 grid max-w-md grid-cols-3 border-y border-line py-6">
           {[
-            ['S – XXL', 'Inclusive sizes'],
+            ['36 – 50', 'Inclusive sizes'],
             ['100%', 'Breathable fabrics'],
             ['7 days', 'Easy exchange'],
           ].map(([v, l]) => (
