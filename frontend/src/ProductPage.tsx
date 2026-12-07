@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Minus, Phone, Plus, ShoppingCart, Zap } from 'lucide-react'
+import { Info, Minus, Phone, Plus, Ruler, ShoppingCart, Zap } from 'lucide-react'
 import { api, toProduct, type ApiProduct } from './api'
 import { useCart } from './cart'
 import { useCatalog } from './catalog'
@@ -8,12 +8,31 @@ import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { ProductCard } from './components/ProductCard'
 import { MediaCarousel, type Slide } from './components/ui/MediaCarousel'
-import { img, SIZES, taka, type Product, type Size } from './data'
+import { img, SIZES, type Product, type Size } from './data'
 import { fetchSupabaseProducts, productsFromSupabase } from './supabase'
 import { useDocumentTitle } from './useDocumentTitle'
 
 const PHONE_TEL = 'tel:+8801700000000'
 const WHATSAPP = 'https://wa.me/8801700000000'
+
+/** Admin descriptions are plain text: "1. Heading:" lines and "Label: value" lines get bold labels. */
+function Description({ text }: { text: string }) {
+  return (
+    <div className="space-y-2 text-[15px] leading-relaxed">
+      {text.split('\n').map((raw, i) => {
+        const line = raw.trim()
+        if (!line) return <div key={i} className="h-1" />
+        if (/^\d+[.)]\s/.test(line) || /:$/.test(line)) return <p key={i} className="pt-2 font-bold">{line}</p>
+        const m = /^([^:]{1,40}):\s*(.+)$/.exec(line)
+        return m ? (
+          <p key={i}><b>{m[1]}:</b> {m[2]}</p>
+        ) : (
+          <p key={i}>{line}</p>
+        )
+      })}
+    </div>
+  )
+}
 
 /** /product/:id, a full product page: gallery, info, size, quantity, order buttons and related pieces. */
 export default function ProductPage() {
@@ -127,31 +146,39 @@ function Detail({ base, all }: { base: Product; all: Product[] }) {
             <div>
               <Link to={`/category/${encodeURIComponent(p.category)}`} className="caps !text-[10px] text-muted hover:text-ink">{p.category}</Link>
               <h1 className="mt-2 font-serif text-[28px] leading-tight md:text-[36px]">{p.title}</h1>
-              <p className="mt-3 text-[20px]">
-                {p.salePrice ? (
+              <p className="mt-4 flex flex-wrap items-center gap-3">
+                <span className="text-[24px] font-extrabold tracking-tight">TK. {(p.salePrice ?? p.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                {p.salePrice && (
                   <>
-                    <span className="text-wine">{taka(p.salePrice)}</span>{' '}
-                    <del className="ml-1 text-[15px] text-muted">{taka(p.price)}</del>
+                    <del className="text-[16px] text-muted">TK. {p.price.toLocaleString('en-US', { minimumFractionDigits: 2 })}</del>
+                    <span className="rounded-full border border-orange-300 bg-orange-50 px-3 py-1 text-[12px] font-semibold text-orange-600">
+                      {Math.round((1 - p.salePrice / p.price) * 100)}% OFF
+                    </span>
                   </>
-                ) : (
-                  taka(p.price)
                 )}
+              </p>
+              <p className={`mt-3 flex items-center gap-2 text-[14px] font-semibold ${soldOut ? 'text-red-600' : total <= 5 ? 'text-orange-600' : 'text-emerald-600'}`}>
+                <span className={`size-2.5 rounded-full ${soldOut ? 'bg-red-500' : total <= 5 ? 'bg-orange-500' : 'bg-emerald-500'}`} />
+                {soldOut ? 'Sold out' : total <= 5 ? `Only ${total} left` : 'In Stock'}
               </p>
             </div>
 
-            {p.description.trim() && (
-              <section className={`${card} bg-slate-50`}>
-                <h2 className="text-[14px] font-semibold">Product Info</h2>
-                <p className="mt-3 text-[15px] leading-relaxed whitespace-pre-line">{p.description}</p>
-              </section>
-            )}
+            {p.description.trim() && <Description text={p.description} />}
 
             {!soldOut && !single && (
-              <section className={`${card} ${nudge ? 'animate-[shake_.3s_2]' : ''}`}>
-                <h2 className="font-serif text-[20px]">Choose Size</h2>
-                <div className="mt-4 grid grid-cols-4 gap-3" role="radiogroup" aria-label="Size">
+              <section className={nudge ? 'animate-[shake_.3s_2]' : ''}>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-[13px] font-bold tracking-widest uppercase">
+                    Size: <span className="ml-1 text-orange-500 normal-case">{chosen ?? 'Select Size'}</span>
+                  </h2>
+                  <Link to="/size-guide" className="flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-[13px]">
+                    <Ruler className="size-4" strokeWidth={1.5} /> Size Chart
+                  </Link>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-3" role="radiogroup" aria-label="Size">
                   {sizes.map((s) => {
-                    const out = (p.stock[s] ?? 0) === 0
+                    const left = p.stock[s] ?? 0
+                    const out = left === 0
                     const selected = chosen === s
                     return (
                       <button
@@ -160,16 +187,23 @@ function Detail({ base, all }: { base: Product; all: Product[] }) {
                         aria-checked={selected}
                         disabled={out}
                         onClick={() => setSize(s)}
-                        className={`rounded-xl border py-3 text-[14px] font-semibold transition ${
+                        className={`min-w-[68px] rounded-xl border px-4 py-3 text-center transition ${
                           selected ? 'border-ink bg-ink text-white shadow-md' : 'border-line bg-white hover:border-ink'
-                        } ${out ? 'cursor-not-allowed text-muted/50 line-through' : ''}`}
+                        } ${out ? 'cursor-not-allowed text-muted/50' : ''}`}
                       >
-                        {s}
+                        <span className={`block text-[15px] font-bold ${out ? 'line-through' : ''}`}>{s}</span>
+                        <span className={`block text-[11px] ${selected ? 'text-white/80' : out ? 'text-muted/60' : left <= 5 ? 'text-orange-600' : 'text-muted'}`}>
+                          {out ? 'Sold out' : left <= 5 ? `${left} left` : 'Available'}
+                        </span>
                       </button>
                     )
                   })}
                 </div>
-                {nudge && <p role="alert" className="mt-3 text-[13px] text-wine">Please select a size</p>}
+                <p className="mt-3 flex items-center gap-2 text-[13px] text-muted">
+                  <Info className="size-4 shrink-0 text-orange-500" strokeWidth={1.75} />
+                  Please check the size chart before ordering for the best fit.
+                </p>
+                {nudge && <p role="alert" className="mt-2 text-[13px] text-wine">Please select a size</p>}
               </section>
             )}
 
