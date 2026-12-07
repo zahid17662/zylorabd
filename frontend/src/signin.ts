@@ -1,6 +1,6 @@
 import { api, ApiError, tokens } from './api'
 import { SUPABASE_KEY, SUPABASE_URL } from './supabase'
-import { sbRefresh, supabaseAuthEnabled, trySupabaseLogin } from './supabaseAuth'
+import { lastSupabaseFailure, sbRefresh, supabaseAuthEnabled, trySupabaseLogin } from './supabaseAuth'
 
 export type Me = { id: string; name: string; email: string | null; phone: string | null; role: string }
 
@@ -60,6 +60,19 @@ export async function signIn(body: Record<string, unknown>, opts: { requireProfi
       tokens.set(null) // the API does not know this Supabase token yet: use its own login below
     }
   }
-  tokens.set(await api('/auth/login', { body }))
+  const rejected = !sb && supabaseAuthEnabled && lastSupabaseFailure() === 'rejected'
+  try {
+    tokens.set(await api('/auth/login', { body }))
+  } catch (e) {
+    // The API fallback is down or unreachable: say what actually happened instead of "Request failed (503)".
+    if (!(e instanceof ApiError) || e.status >= 500) {
+      throw new Error(
+        rejected
+          ? 'Incorrect email or password.'
+          : 'Server temporarily unavailable. Please try again in a few minutes.',
+      )
+    }
+    throw e
+  }
   return fetchMe()
 }

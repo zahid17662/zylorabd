@@ -16,7 +16,12 @@ type SbSession = {
   user?: { id: string; email?: string; user_metadata?: { name?: string; full_name?: string } }
 }
 
+/** Why the last Supabase sign-in attempt returned null: the server said no (wrong credentials) or could not be reached/used. */
+let lastFailure: 'rejected' | 'unreachable' = 'unreachable'
+export const lastSupabaseFailure = () => lastFailure
+
 async function call(path: string, body: unknown, query = ''): Promise<SbSession | null> {
+  lastFailure = 'unreachable'
   const ctl = new AbortController()
   const timer = setTimeout(() => ctl.abort(), 8000)
   try {
@@ -26,7 +31,10 @@ async function call(path: string, body: unknown, query = ''): Promise<SbSession 
       body: JSON.stringify(body),
       signal: ctl.signal,
     })
-    if (!res.ok) return null
+    if (!res.ok) {
+      if (res.status === 400 || res.status === 401 || res.status === 422) lastFailure = 'rejected'
+      return null
+    }
     const s = (await res.json()) as SbSession
     return s.access_token && s.refresh_token ? s : null
   } catch {
