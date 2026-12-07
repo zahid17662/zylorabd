@@ -28,7 +28,8 @@ const CREATION_CATEGORY: Record<string, string> = {
   Handbags: 'Accessories',
   Jewellery: 'Accessories',
 }
-const categoryHref = (name: string) => `/category/${encodeURIComponent(CREATION_CATEGORY[name] ?? name)}`
+const categoryHref = (name: string) =>
+  name === 'OFFER(DISCOUNT SALE)' ? '/sale' : `/category/${encodeURIComponent(CREATION_CATEGORY[name] ?? name)}`
 
 export function Creations() {
   const track = useRef<HTMLDivElement>(null)

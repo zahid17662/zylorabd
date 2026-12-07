@@ -90,6 +90,7 @@ export const creations = [
   { name: 'Tops & Blouses', image: '1612423284934-2850a4ea6b0f' },
   { name: 'Handbags', image: '1691480150204-66dd1eb77391' },
   { name: 'Jewellery', image: '1705326453282-e4e1b78f5fea' },
+  { name: 'OFFER(DISCOUNT SALE)', image: '1591221662157-6f62de5508eb' },
 ]
 
 export const services = [
