@@ -1,4 +1,4 @@
-import { Route, Routes, useLocation, type Location } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth'
 import { CatalogProvider, useCatalog } from './catalog'
 import { CartProvider } from './cart'
@@ -9,10 +9,10 @@ import { CheckoutModal } from './components/CheckoutModal'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
-import { ProductModal } from './components/ProductModal'
 import { Reviews } from './components/Reviews'
 import { Collections, Creations, EditorialSplit, ProductSection, Services, Story } from './components/Sections'
 import NotFound from './NotFound'
+import ProductPage from './ProductPage'
 import { AboutPage, ContactPage, ServicesPage, SizeGuidePage } from './pages/InfoPages'
 import { EidCollectionPage, NewArrivalsPage, SalePage, ShopPage } from './pages/ProductListPages'
 import { useDocumentTitle } from './useDocumentTitle'
@@ -52,16 +52,13 @@ function Shop() {
 /**
  * Storefront pages: / (home), /shop, /new-arrivals, /collections/eid, /sale, /category/:name,
  * /about, /services, /size-guide, /contact (and /track, /admin in routes.tsx).
- * A product opens as a modal on top of whatever page the customer was on
- * (state.backgroundLocation), while /product/:id on its own (a shared link) falls back to the home page behind it.
+ * A product opens as its own page (/product/:id), so it has a shareable link and the back button returns to the list.
  */
 function StoreRoutes() {
-  const location = useLocation()
-  const background = (location.state as { backgroundLocation?: Location } | null)?.backgroundLocation
   return (
-    <Routes location={background ?? location}>
+    <Routes>
       <Route path="/" element={<Shop />} />
-      <Route path="/product/:id" element={<Shop />} />
+      <Route path="/product/:id" element={<ProductPage />} />
       <Route path="/category/:name" element={<CategoryPage />} />
       <Route path="/shop" element={<ShopPage />} />
       <Route path="/new-arrivals" element={<NewArrivalsPage />} />
@@ -83,7 +80,6 @@ export default function App() {
         <CartProvider>
           <StoreRoutes />
           <CartDrawer />
-          <ProductModal />
           <CheckoutModal />
           <AuthModal />
         </CartProvider>

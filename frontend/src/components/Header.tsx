@@ -168,7 +168,7 @@ function SearchPanel({ open, onClose }: { open: boolean; onClose: () => void }) 
           <p className="caps mt-8 text-muted">{term ? `${results.length} result${results.length === 1 ? '' : 's'}` : 'Trending searches'}</p>
           <div className="mt-5 grid grid-cols-2 gap-x-5 gap-y-6 md:grid-cols-4">
             {results.slice(0, 8).map((p) => (
-              <Link key={p.id} to="/shop" onClick={onClose} className="group">
+              <Link key={p.id} to={`/product/${encodeURIComponent(p.id)}`} onClick={onClose} className="group">
                 <div className="aspect-[4/5] overflow-hidden bg-cream">
                   <img src={img(p.image, 400, 500)} alt="" loading="lazy" decoding="async" className="size-full object-cover transition duration-700 group-hover:scale-105" />
                 </div>

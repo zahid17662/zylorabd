@@ -33,3 +33,4 @@
 
 ## Storefront pages (multi-page)
 Routes live in `frontend/src/App.tsx` (`StoreRoutes`): `/` home, `/shop` (category chips via `?category=`), `/new-arrivals`, `/collections/eid`, `/sale`, `/category/:name`, `/about`, `/services`, `/size-guide`, `/contact`; `/track`, `/admin` and `/checkout/result` are in `routes.tsx`. Page frame: `pages/PageShell.tsx`; list pages in `pages/ProductListPages.tsx`; info pages in `pages/InfoPages.tsx`. Use `components/SmartLink.tsx` for links that may be internal paths or external/tel. The size-guide measurements in `InfoPages.tsx` are placeholders to confirm.
+`/product/:id` is a full page (`ProductPage.tsx`: info, size, quantity, live stock, Add to cart / Buy now / WhatsApp / Call, related pieces); the old product modal was removed. WhatsApp/Call use the placeholder number +880 1700-000000.
