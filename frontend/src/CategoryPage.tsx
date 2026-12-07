@@ -21,7 +21,7 @@ export default function CategoryPage() {
         <h1 className="font-serif text-[32px]">{name}</h1>
         {items.length === 0 ? (
           <p className="mt-6 text-[14px] text-muted">
-            No products in this category yet. <Link to="/" className="underline">Back to the shop</Link>
+            No products in this category yet. <Link to="/shop" className="underline">Browse everything</Link>
           </p>
         ) : (
           <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">

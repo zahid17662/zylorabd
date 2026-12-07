@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Pause, Play } from 'lucide-react'
 import { img } from '../data'
 
@@ -10,7 +11,7 @@ const SLIDES = [
     kicker: 'New Season',
     title: 'The Eid Edit 2026',
     cta: 'Discover the Collection',
-    href: '#eid-collection',
+    href: '/collections/eid',
   },
   {
     image: '1640921734615-aeb4efe3e614',
@@ -18,7 +19,7 @@ const SLIDES = [
     kicker: 'Western Wear',
     title: 'Effortless, Every Day',
     cta: 'Shop New Arrivals',
-    href: '#new-arrivals',
+    href: '/new-arrivals',
   },
   {
     image: '1649990612729-9adfb4461bdc',
@@ -26,7 +27,7 @@ const SLIDES = [
     kicker: 'Accessories',
     title: 'The Finishing Touch',
     cta: 'Discover Handbags',
-    href: '#collections',
+    href: '/category/Accessories',
   },
 ]
 
@@ -69,12 +70,12 @@ export function Hero() {
       <div key={i} className="absolute inset-x-0 bottom-14 flex flex-col items-center px-6 text-center text-white md:bottom-20">
         <p className="caps animate-[rise_.8s_both] !text-[11px] text-white/85">{s.kicker}</p>
         <h1 className="mt-3 animate-[rise_.8s_.08s_both] font-serif text-[32px] leading-[1.05] font-normal md:text-[56px]">{s.title}</h1>
-        <a
-          href={s.href}
+        <Link
+          to={s.href}
           className="mt-5 animate-[rise_.8s_.16s_both] rounded-full bg-white px-7 py-3 text-[14px] text-ink transition-colors hover:bg-ink hover:text-white"
         >
           {s.cta}
-        </a>
+        </Link>
       </div>
 
       <div className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-2 md:bottom-8">

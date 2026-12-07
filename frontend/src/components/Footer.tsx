@@ -1,11 +1,31 @@
 import { useState } from 'react'
 import { ArrowRight, ChevronDown } from 'lucide-react'
 import { Logo } from './Logo'
+import { SmartLink } from './SmartLink'
 
-const COLUMNS = {
-  Help: ['+880 1700-000000', 'WhatsApp Us', 'FAQ', 'Track Your Order', 'Size Guide', 'Shipping & Delivery'],
-  Services: ['Cash on Delivery', 'bKash & Nagad', '7-Day Exchange', 'Personal Styling', 'Gift Wrapping'],
-  'About Zylora': ['About', 'Contact', 'Shop', 'Cart', 'Checkout', 'Blog'],
+type FooterLink = { label: string; href: string }
+const COLUMNS: Record<string, FooterLink[]> = {
+  Help: [
+    { label: '+880 1700-000000', href: 'tel:+8801700000000' },
+    { label: 'WhatsApp Us', href: 'https://wa.me/8801700000000' },
+    { label: 'Track Your Order', href: '/track' },
+    { label: 'Size Guide', href: '/size-guide' },
+    { label: 'Shipping & Delivery', href: '/services' },
+  ],
+  Services: [
+    { label: 'Cash on Delivery', href: '/services' },
+    { label: 'bKash & Nagad', href: '/services' },
+    { label: '7-Day Exchange', href: '/services' },
+    { label: 'Personal Styling', href: '/services' },
+    { label: 'Gift Wrapping', href: '/services' },
+  ],
+  'About Zylora': [
+    { label: 'Our Story', href: '/about' },
+    { label: 'Contact', href: '/contact' },
+    { label: 'Shop All', href: '/shop' },
+    { label: 'New Arrivals', href: '/new-arrivals' },
+    { label: 'Flash Sale', href: '/sale' },
+  ],
 }
 
 const SOCIAL = [
@@ -34,10 +54,10 @@ export function Footer() {
               </summary>
               <ul className="space-y-2.5 pb-4">
                 {links.map((l) => (
-                  <li key={l}>
-                    <a href={l.startsWith('+') ? 'tel:+8801700000000' : '#top'} className="text-[13px] text-muted hover:text-ink">
-                      {l}
-                    </a>
+                  <li key={l.label}>
+                    <SmartLink href={l.href} className="text-[13px] text-muted hover:text-ink">
+                      {l.label}
+                    </SmartLink>
                   </li>
                 ))}
               </ul>
@@ -50,10 +70,10 @@ export function Footer() {
             <h3 className="caps !text-[11px]">{title}</h3>
             <ul className="mt-5 space-y-3">
               {links.map((l) => (
-                <li key={l}>
-                  <a href={l.startsWith('+') ? 'tel:+8801700000000' : '#top'} className="text-[14px] text-muted transition-colors hover:text-ink">
-                    {l}
-                  </a>
+                <li key={l.label}>
+                  <SmartLink href={l.href} className="text-[14px] text-muted transition-colors hover:text-ink">
+                    {l.label}
+                  </SmartLink>
                 </li>
               ))}
             </ul>
@@ -131,7 +151,7 @@ export function Footer() {
 
       <div className="overflow-hidden px-6 pt-2 pb-6 text-center md:pt-4 md:pb-10">
         <Logo className="block text-[10vw] leading-none md:text-[11vw]" />
-        <p className="mt-4 md:mt-6text-[12px] text-muted">Copyright © {new Date().getFullYear()} Zylora. All rights reserved.</p>
+        <p className="mt-4 md:mt-6 text-[12px] text-muted">Copyright © {new Date().getFullYear()} Zylora. All rights reserved.</p>
       </div>
     </footer>
   )

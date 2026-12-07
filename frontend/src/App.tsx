@@ -13,6 +13,8 @@ import { ProductModal } from './components/ProductModal'
 import { Reviews } from './components/Reviews'
 import { Collections, Creations, EditorialSplit, ProductSection, Services, Story } from './components/Sections'
 import NotFound from './NotFound'
+import { AboutPage, ContactPage, ServicesPage, SizeGuidePage } from './pages/InfoPages'
+import { EidCollectionPage, NewArrivalsPage, SalePage, ShopPage } from './pages/ProductListPages'
 import { useDocumentTitle } from './useDocumentTitle'
 
 function Shop() {
@@ -29,9 +31,9 @@ function Shop() {
         <Hero />
         <p className="border-b border-line py-3 text-center text-[13px] text-muted md:hidden">Delivery: Inside Dhaka ৳70 · Outside Dhaka ৳130</p>
         <Creations />
-        <ProductSection id="new-arrivals" sub="Just in" title="New Arrivals" products={newArrivals} />
+        <ProductSection id="new-arrivals" sub="Just in" title="New Arrivals" href="/new-arrivals" products={newArrivals} />
         <EditorialSplit />
-        <ProductSection id="eid-collection" sub="Limited pieces" title="The Eid Collection" products={eid} />
+        <ProductSection id="eid-collection" sub="Limited pieces" title="The Eid Collection" href="/collections/eid" products={eid} />
         <Collections />
         <Story />
         <Services />
@@ -48,7 +50,9 @@ function Shop() {
 }
 
 /**
- * Storefront pages. A product opens as a modal on top of whatever page the customer was on
+ * Storefront pages: / (home), /shop, /new-arrivals, /collections/eid, /sale, /category/:name,
+ * /about, /services, /size-guide, /contact (and /track, /admin in routes.tsx).
+ * A product opens as a modal on top of whatever page the customer was on
  * (state.backgroundLocation), while /product/:id on its own (a shared link) falls back to the home page behind it.
  */
 function StoreRoutes() {
@@ -59,6 +63,14 @@ function StoreRoutes() {
       <Route path="/" element={<Shop />} />
       <Route path="/product/:id" element={<Shop />} />
       <Route path="/category/:name" element={<CategoryPage />} />
+      <Route path="/shop" element={<ShopPage />} />
+      <Route path="/new-arrivals" element={<NewArrivalsPage />} />
+      <Route path="/collections/eid" element={<EidCollectionPage />} />
+      <Route path="/sale" element={<SalePage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/services" element={<ServicesPage />} />
+      <Route path="/size-guide" element={<SizeGuidePage />} />
+      <Route path="/contact" element={<ContactPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   )

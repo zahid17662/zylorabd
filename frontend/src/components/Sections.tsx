@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { collections, creations, img, services, type Product } from '../data'
 import { ProductCard } from './ProductCard'
@@ -9,15 +10,26 @@ export function SectionTitle({ title, sub, link, compact }: { title: string; sub
       {sub && <p className="caps mb-3 !text-[11px] text-muted">{sub}</p>}
       <h2 className={`font-serif leading-tight font-normal md:text-[44px] ${compact ? 'px-6 text-[24px]' : 'text-[32px]'}`}>{title}</h2>
       {link && (
-        <a href={link.href} className="link-line mt-4 inline-block text-[14px]">
+        <Link to={link.href} className="link-line mt-4 inline-block text-[14px]">
           {link.label}
-        </a>
+        </Link>
       )}
     </div>
   )
 }
 
 /* LV-style horizontal selection of creations */
+const CREATION_CATEGORY: Record<string, string> = {
+  Kurtis: 'Kurti',
+  'Three Piece': 'Three Piece',
+  Gowns: 'Gowns',
+  'Western Wear': 'Western',
+  'Tops & Blouses': 'Western',
+  Handbags: 'Accessories',
+  Jewellery: 'Accessories',
+}
+const categoryHref = (name: string) => `/category/${encodeURIComponent(CREATION_CATEGORY[name] ?? name)}`
+
 export function Creations() {
   const track = useRef<HTMLDivElement>(null)
   const scroll = (dir: 1 | -1) => track.current?.scrollBy({ left: dir * track.current.clientWidth * 0.8, behavior: 'smooth' })
@@ -30,12 +42,12 @@ export function Creations() {
       <ul className="flex flex-wrap justify-center gap-x-3 gap-y-5 px-3 md:hidden">
         {creations.map((c) => (
           <li key={c.name} className="w-[calc(25%-0.6rem)]">
-            <a href="#new-arrivals" className="group block text-center">
+            <Link to={categoryHref(c.name)} className="group block text-center">
               <span className="block aspect-square overflow-hidden rounded-full border border-line bg-cream">
                 <img src={img(c.image, 240, 240)} alt="" loading="lazy" decoding="async" className="size-full object-cover transition duration-500 group-active:scale-105" />
               </span>
               <span className="mt-2 block text-[11.5px] leading-tight">{c.name}</span>
-            </a>
+            </Link>
           </li>
         ))}
       </ul>
@@ -43,12 +55,12 @@ export function Creations() {
       <div className="relative hidden md:block">
         <div ref={track} className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth px-4 md:gap-3 md:px-10">
           {creations.map((c) => (
-            <a key={c.name} href="#new-arrivals" className="group w-[62%] shrink-0 snap-start sm:w-[38%] md:w-[24%] lg:w-[19%]">
+            <Link key={c.name} to={categoryHref(c.name)} className="group w-[62%] shrink-0 snap-start sm:w-[38%] md:w-[24%] lg:w-[19%]">
               <div className="aspect-[4/5] overflow-hidden bg-cream">
                 <img src={img(c.image, 600, 750)} alt={c.name} loading="lazy" decoding="async" className="size-full object-cover transition duration-[1200ms] group-hover:scale-105" />
               </div>
               <p className="mt-4 text-center text-[14px]">{c.name}</p>
-            </a>
+            </Link>
           ))}
         </div>
         <div className="mt-8 flex justify-center gap-3">
@@ -64,10 +76,10 @@ export function Creations() {
   )
 }
 
-export function ProductSection({ id, title, sub, products }: { id: string; title: string; sub: string; products: Product[] }) {
+export function ProductSection({ id, title, sub, href, products }: { id: string; title: string; sub: string; href: string; products: Product[] }) {
   return (
     <section id={id} className="scroll-mt-20 px-4 py-8 md:px-10 md:py-14">
-      <SectionTitle title={title} sub={sub} link={{ label: 'View all', href: `#${id}` }} />
+      <SectionTitle title={title} sub={sub} link={{ label: 'View all', href }} />
       <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-4">
         {products.map((p) => (
           <ProductCard key={p.id} product={p} />
@@ -80,13 +92,13 @@ export function ProductSection({ id, title, sub, products }: { id: string; title
 /* Two side-by-side full-bleed editorial panels */
 export function EditorialSplit() {
   const panels = [
-    { image: '1770825491966-7b9c3124edad', kicker: 'Festive', title: 'Kurti & Three Piece', href: '#eid-collection' },
-    { image: '1732613838153-00dbc88adbb4', kicker: 'Accessories', title: 'Handbags & Jewellery', href: '#collections' },
+    { image: '1770825491966-7b9c3124edad', kicker: 'Festive', title: 'Kurti & Three Piece', href: '/collections/eid' },
+    { image: '1732613838153-00dbc88adbb4', kicker: 'Accessories', title: 'Handbags & Jewellery', href: '/category/Accessories' },
   ]
   return (
     <section className="grid md:grid-cols-2">
       {panels.map((p) => (
-        <a key={p.title} href={p.href} className="group relative block aspect-[4/5] overflow-hidden md:aspect-auto md:h-[92svh] md:max-h-[900px]">
+        <Link key={p.title} to={p.href} className="group relative block aspect-[4/5] overflow-hidden md:aspect-auto md:h-[92svh] md:max-h-[900px]">
           <img src={img(p.image, 1200)} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover transition duration-[1600ms] group-hover:scale-[1.03]" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
           <div className="absolute inset-x-0 bottom-12 text-center text-white">
@@ -94,7 +106,7 @@ export function EditorialSplit() {
             <h3 className="mt-2 font-serif text-[34px] leading-tight md:text-[44px]">{p.title}</h3>
             <span className="link-line mt-3 inline-block text-[14px]">Discover</span>
           </div>
-        </a>
+        </Link>
       ))}
     </section>
   )
@@ -106,7 +118,7 @@ export function Collections() {
       <SectionTitle title="Shop by Collection" sub="Curated for you" />
       <div className="mx-auto grid max-w-[1400px] gap-3 md:grid-cols-3">
         {collections.map((c) => (
-          <a key={c.name} href="#new-arrivals" className="group relative block aspect-[439/535] overflow-hidden bg-sand">
+          <Link key={c.name} to={`/category/${encodeURIComponent(c.name)}`} className="group relative block aspect-[439/535] overflow-hidden bg-sand">
             <img src={img(c.image, 900)} alt={c.name} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover transition duration-[1400ms] group-hover:scale-105" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
             <div className="absolute inset-x-0 bottom-10 text-center text-white">
@@ -114,7 +126,7 @@ export function Collections() {
               <h3 className="mt-2 font-serif text-[40px] leading-none">{c.name}</h3>
               <span className="link-line mt-4 inline-block text-[14px]">Shop Now</span>
             </div>
-          </a>
+          </Link>
         ))}
       </div>
     </section>
@@ -151,9 +163,9 @@ export function Story() {
             </div>
           ))}
         </div>
-        <a href="#new-arrivals" className="mt-10 inline-block rounded-full border border-ink px-8 py-3.5 text-[14px] transition-colors hover:bg-ink hover:text-white">
+        <Link to="/about" className="mt-10 inline-block rounded-full border border-ink px-8 py-3.5 text-[14px] transition-colors hover:bg-ink hover:text-white">
           Discover Our Story
-        </a>
+        </Link>
       </div>
     </section>
   )
@@ -171,9 +183,9 @@ export function Services() {
             </div>
             <h3 className="mt-6 font-serif text-[26px] leading-tight">{s.title}</h3>
             <p className="mx-auto mt-2 max-w-xs text-[14px] leading-relaxed text-muted">{s.text}</p>
-            <a href="#services" className="link-line mt-4 inline-block text-[14px]">
+            <Link to="/contact" className="link-line mt-4 inline-block text-[14px]">
               {s.cta}
-            </a>
+            </Link>
           </div>
         ))}
       </div>

@@ -6,22 +6,25 @@ import { img, taka } from '../data'
 import { useAuth } from '../auth'
 import { useCatalog } from '../catalog'
 import { Logo } from './Logo'
+import { SmartLink } from './SmartLink'
 
 export const MENU = [
-  { label: 'New Arrivals', href: '#new-arrivals' },
-  { label: 'Eid Collection', href: '#eid-collection' },
-  { label: 'Kurti', href: '#creations' },
-  { label: 'Three Piece', href: '#creations' },
-  { label: 'Western', href: '#collections' },
-  { label: 'Handbags & Jewellery', href: '#collections' },
-  { label: 'Flash Sale', href: '#eid-collection' },
+  { label: 'New Arrivals', href: '/new-arrivals' },
+  { label: 'Eid Collection', href: '/collections/eid' },
+  { label: 'Kurti', href: '/category/Kurti' },
+  { label: 'Three Piece', href: '/category/Three Piece' },
+  { label: 'Western', href: '/category/Western' },
+  { label: 'Handbags & Jewellery', href: '/category/Accessories' },
+  { label: 'Flash Sale', href: '/sale' },
 ]
 
 const SECONDARY = [
-  { t: 'Zylora Services', href: '#services' },
+  { t: 'Shop All', href: '/shop' },
+  { t: 'Our Story', href: '/about' },
+  { t: 'Zylora Services', href: '/services' },
   { t: 'Track Your Order', href: '/track' },
-  { t: 'Size Guide', href: '#services' },
-  { t: 'Contact Us', href: '#services' },
+  { t: 'Size Guide', href: '/size-guide' },
+  { t: 'Contact Us', href: '/contact' },
 ]
 
 function MenuDrawer({ open, onClose, onWishlist }: { open: boolean; onClose: () => void; onWishlist: () => void }) {
@@ -48,10 +51,10 @@ function MenuDrawer({ open, onClose, onWishlist }: { open: boolean; onClose: () 
           </div>
           <nav aria-label="Shop">
             {MENU.map((m) => (
-              <a key={m.label} href={m.href} onClick={onClose} className={`${row} text-[14px] tracking-[0.08em] uppercase ${m.label === 'Flash Sale' ? 'text-wine' : ''}`}>
+              <SmartLink key={m.label} href={m.href} onClick={onClose} className={`${row} text-[14px] tracking-[0.08em] uppercase ${m.label === 'Flash Sale' ? 'text-wine' : ''}`}>
                 {m.label}
                 <ChevronRight className="size-5 text-muted" strokeWidth={1.5} />
-              </a>
+              </SmartLink>
             ))}
           </nav>
           <div className="mt-2 border-t-4 border-cream">
@@ -78,7 +81,7 @@ function MenuDrawer({ open, onClose, onWishlist }: { open: boolean; onClose: () 
           </div>
           <div className="mt-auto space-y-3 px-5 py-6">
             {SECONDARY.map(({ t, href }) => (
-              <a key={t} href={href} onClick={onClose} className="block text-[13px] text-muted">{t}</a>
+              <SmartLink key={t} href={href} onClick={onClose} className="block text-[13px] text-muted">{t}</SmartLink>
             ))}
             <p className="pt-2 text-[13px] text-muted">
               Can we help you? <a href="tel:+8801700000000" className="text-ink underline underline-offset-4">+880 1700-000000</a>
@@ -93,7 +96,7 @@ function MenuDrawer({ open, onClose, onWishlist }: { open: boolean; onClose: () 
           </button>
           <nav className="mt-12 flex flex-col gap-1">
             {MENU.map((m, i) => (
-              <a
+              <SmartLink
                 key={m.label}
                 href={m.href}
                 onClick={onClose}
@@ -103,12 +106,12 @@ function MenuDrawer({ open, onClose, onWishlist }: { open: boolean; onClose: () 
                 }`}
               >
                 {m.label}
-              </a>
+              </SmartLink>
             ))}
           </nav>
           <div className="mt-auto space-y-3 border-t border-line pt-6">
             {SECONDARY.map(({ t, href }) => (
-              <a key={t} href={href} onClick={onClose} className="block text-[14px] text-muted hover:text-ink">{t}</a>
+              <SmartLink key={t} href={href} onClick={onClose} className="block text-[14px] text-muted hover:text-ink">{t}</SmartLink>
             ))}
             <p className="pt-3 text-[13px] text-muted">
               Can we help you? <a href="tel:+8801700000000" className="text-ink underline underline-offset-4">+880 1700-000000</a>
@@ -165,13 +168,13 @@ function SearchPanel({ open, onClose }: { open: boolean; onClose: () => void }) 
           <p className="caps mt-8 text-muted">{term ? `${results.length} result${results.length === 1 ? '' : 's'}` : 'Trending searches'}</p>
           <div className="mt-5 grid grid-cols-2 gap-x-5 gap-y-6 md:grid-cols-4">
             {results.slice(0, 8).map((p) => (
-              <a key={p.id} href="#new-arrivals" onClick={onClose} className="group">
+              <Link key={p.id} to="/shop" onClick={onClose} className="group">
                 <div className="aspect-[4/5] overflow-hidden bg-cream">
                   <img src={img(p.image, 400, 500)} alt="" loading="lazy" decoding="async" className="size-full object-cover transition duration-700 group-hover:scale-105" />
                 </div>
                 <p className="mt-3 text-[14px] leading-snug">{p.title}</p>
                 <p className="text-[13px] text-muted">{taka(p.salePrice ?? p.price)}</p>
-              </a>
+              </Link>
             ))}
             {term && results.length === 0 && <p className="col-span-full text-muted">No results for “{q}”. Try “kurti” or “bag”.</p>}
           </div>
@@ -275,9 +278,9 @@ export function Header() {
             </button>
           </div>
 
-          <a href="#top" aria-label="Zylora home" className="md:justify-self-center">
+          <Link to="/" aria-label="Zylora home" className="md:justify-self-center">
             <Logo className="text-[22px] md:text-[24px]" />
-          </a>
+          </Link>
 
           <div className="flex items-center justify-end gap-5 md:gap-6">
             <a href="tel:+8801700000000" className="hidden items-center gap-2 text-[14px] xl:flex">
